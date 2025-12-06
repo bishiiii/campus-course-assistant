@@ -1,0 +1,50 @@
+<%- include('../partials/header', { title }) %>
+
+<div class="row justify-content-center align-items-center auth-wrapper">
+  <div class="col-md-5 col-lg-4">
+    <div class="glass-card p-4 shadow-sm">
+      <h2 class="mb-3 text-center">登录</h2>
+      <p class="text-muted text-center small mb-4">
+        大学生校园课程助手 · 让每天的课表与任务一目了然
+      </p>
+
+      <form action="/login" method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label">学号</label>
+          <input
+            type="text"
+            name="student_id"
+            class="form-control"
+            required
+            pattern="\\d{11}"
+            placeholder="11位学号"
+          />
+          <div class="form-text">必须是 11 位数字</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">密码</label>
+          <input
+            type="password"
+            name="password"
+            class="form-control"
+            required
+            minlength="6"
+          />
+        </div>
+        <button
+          type="submit"
+          class="btn btn-primary w-100 rounded-pill mb-2"
+        >
+          登录
+        </button>
+        <div class="text-center small">
+          没有账号？
+          <a href="/register">去注册</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,153 @@
+<%- include('../partials/header', { title }) %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0 text-white">总任务清单</h3>
+      <p class="text-muted small mb-0">
+        所有课程作业与考试任务，一页集中管理
+      </p>
+    </div>
+  </div>
+
+  <div class="glass-card p-3 mb-3">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-md-4">
+        <label class="form-label small text-muted">所属课程</label>
+        <select class="form-select" name="course_id">
+          <option value="">全部课程</option>
+          <% courses.forEach(function(c){ %>
+          <option value="<%= c.id %>" <%= (filters.course_id == c.id ? 'selected' : '') %>>
+            <%= c.name %>
+          </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-muted">完成度</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>
+            未提交
+          </option>
+          <option value="submitted" <%= filters.status === 'submitted' ? 'selected' : '' %>>
+            已提交
+          </option>
+          <option value="overdue" <%= filters.status === 'overdue' ? 'selected' : '' %>>
+            已超时
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small text-muted">截止日期排序</label>
+        <select class="form-select" name="sort">
+          <option value="">最早在前</option>
+          <option value="due_desc" <%= filters.sort === 'due_desc' ? 'selected' : '' %>>
+            最晚在前
+          </option>
+        </select>
+      </div>
+      <div class="col-12 text-end mt-2">
+        <button type="submit" class="btn btn-outline-light btn-sm rounded-pill">
+          筛选
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="glass-card p-3">
+    <% if (!tasks.length) { %>
+    <div class="text-center text-muted">
+      暂无任务，请为课程添加任务
+    </div>
+    <% } else { %>
+    <div class="list-group task-list">
+      <% tasks.forEach(function(t){ %>
+      <div
+        class="list-group-item task-item d-flex align-items-center justify-content-between"
+        data-due="<%= t.due_datetime.toISOString() %>"
+        data-status="<%= t.status %>"
+      >
+        <div class="d-flex align-items-start">
+          <form
+            action="/tasks/<%= t.id %>/status"
+            method="post"
+            class="me-2 mt-1"
+          >
+            <input type="hidden" name="status" value="<%= t.status === 'submitted' ? 'pending' : 'submitted' %>" />
+            <button
+              class="task-check btn btn-sm <%= t.status === 'submitted' ? 'btn-success' : 'btn-outline-secondary' %>"
+              type="submit"
+            >
+              ✓
+            </button>
+          </form>
+          <div>
+            <div class="fw-semibold task-title"><%= t.title %></div>
+            <div class="small text-muted">
+              <%= t.course_name || '独立任务' %> · 截止：
+              <%= t.due_datetime.toISOString().replace('T', ' ').slice(0,16) %>
+              <span class="badge bg-light text-dark ms-2 task-status-badge">
+                <%= t.status === 'submitted' ? '已提交' : (t.status === 'overdue' ? '已超时' : '未提交') %>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center">
+          <button
+            class="btn btn-outline-light btn-sm me-2 rounded-pill"
+            type="button"
+            data-bs-toggle="modal"
+            data-bs-target="#taskModal"
+            data-id="<%= t.id %>"
+            data-title="<%= t.title %>"
+            data-course-id="<%= t.course_id || '' %>"
+            data-due="<%= t.due_datetime.toISOString().slice(0,16) %>"
+          >
+            编辑
+          </button>
+          <form action="/tasks/<%= t.id %>/delete" method="post">
+            <button
+              type="submit"
+              class="btn btn-outline-danger btn-sm rounded-pill"
+              onclick="return confirm('确定删除该任务吗？');"
+            >
+              删除
+            </button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <% 
+    let taskCourseOptionsHtml = '<option value="">无（独立任务）</option>';
+    courses.forEach(function(c){
+      taskCourseOptionsHtml += '<option value="' + c.id + '">' + (c.name || '').replace(/"/g, '&quot;') + '</option>';
+    });
+    taskModalForm = `
+  <form action="/tasks" method="post" id="taskForm">
+    <input type="hidden" name="id" id="task_id" />
+    <div class="mb-3">
+      <label class="form-label">任务名称</label>
+      <input type="text" class="form-control" name="title" id="task_title" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">所属课程</label>
+      <select class="form-select" name="course_id" id="task_course_id">
+        ` + taskCourseOptionsHtml + `
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">截止时间</label>
+      <input type="datetime-local" class="form-control" name="due_datetime" id="task_due_datetime" required />
+    </div>
+    <button type="submit" class="btn btn-primary rounded-pill w-100">保存任务</button>
+  </form>
+  `; %>
+
+  <% pageScripts = ``; %>
+
+<%- include('../partials/footer') %>
+
+

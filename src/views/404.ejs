@@ -1,0 +1,13 @@
+<%- include('./partials/header', { title }) %>
+<div class="text-center text-white py-5">
+  <h1 class="display-5 mb-3">404</h1>
+  <p class="text-muted mb-4">抱歉，页面走丢了。</p>
+  <% if (currentUser) { %>
+  <a href="/" class="btn btn-outline-light rounded-pill">返回首页</a>
+  <% } else { %>
+  <a href="/login" class="btn btn-outline-light rounded-pill">去登录</a>
+  <% } %>
+</div>
+<%- include('./partials/footer') %>
+
+

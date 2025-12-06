@@ -1,0 +1,150 @@
+<%- include('../partials/header', { title }) %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0 text-white">时间表设置</h3>
+    <p class="text-muted small mb-0">
+      定义学期起始时间与每节课的具体时间，将直接影响课表与提醒
+    </p>
+  </div>
+</div>
+
+<div class="glass-card p-3">
+  <form action="/schedule" method="post" id="scheduleForm">
+    <div class="row mb-3">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">学期开始日期</label>
+        <input
+          type="date"
+          name="term_start_date"
+          class="form-control"
+          value="<%= setting ? setting.term_start_date.toISOString().slice(0,10) : '' %>"
+          required
+        />
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">学期周数</label>
+        <input
+          type="number"
+          name="weeks"
+          class="form-control"
+          min="1"
+          max="30"
+          value="<%= setting ? setting.weeks : 16 %>"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0 text-white">节次时间</h6>
+      <button
+        type="button"
+        class="btn btn-outline-light btn-sm rounded-pill"
+        id="addSlotBtn"
+      >
+        添加节次
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-borderless align-middle text-white" id="slotTable">
+        <thead class="small text-muted">
+          <tr>
+            <th style="width: 80px;">节次</th>
+            <th style="width: 160px;">开始时间</th>
+            <th style="width: 160px;">结束时间</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% const slotData = slots.length ? slots : [
+            {slot_index:1,start_time:'08:20:00',end_time:'09:05:00'},
+            {slot_index:2,start_time:'09:05:00',end_time:'09:50:00'},
+            {slot_index:3,start_time:'10:00:00',end_time:'10:45:00'},
+            {slot_index:4,start_time:'10:45:00',end_time:'11:30:00'},
+            {slot_index:5,start_time:'12:50:00',end_time:'13:35:00'},
+            {slot_index:6,start_time:'13:35:00',end_time:'14:20:00'},
+            {slot_index:7,start_time:'14:30:00',end_time:'15:15:00'},
+            {slot_index:8,start_time:'15:15:00',end_time:'16:00:00'},
+            {slot_index:9,start_time:'16:10:00',end_time:'16:55:00'},
+            {slot_index:10,start_time:'17:05:00',end_time:'17:50:00'},
+            {slot_index:11,start_time:'17:50:00',end_time:'18:35:00'},
+            {slot_index:12,start_time:'18:45:00',end_time:'19:30:00'},
+            {slot_index:13,start_time:'19:30:00',end_time:'20:15:00'}
+          ]; %>
+          <% slotData.forEach(function(s){ %>
+          <tr>
+            <td>
+              <input
+                type="number"
+                class="form-control"
+                name="slot_index"
+                value="<%= s.slot_index %>"
+                min="1"
+                required
+              />
+            </td>
+            <td>
+              <input
+                type="time"
+                class="form-control"
+                name="start_time"
+                value="<%= s.start_time.slice(0,5) %>"
+                required
+              />
+            </td>
+            <td>
+              <input
+                type="time"
+                class="form-control"
+                name="end_time"
+                value="<%= s.end_time.slice(0,5) %>"
+                required
+              />
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm rounded-pill remove-slot-btn"
+              >
+                删除
+              </button>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="text-end">
+      <button type="submit" class="btn btn-primary rounded-pill px-4">
+        保存时间表
+      </button>
+    </div>
+  </form>
+</div>
+
+<% pageScripts = `
+<script>
+  document.getElementById('addSlotBtn').addEventListener('click', function () {
+    const tbody = document.querySelector('#slotTable tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = '<td><input type="number" class="form-control" name="slot_index" min="1" required /></td>' +
+      '<td><input type="time" class="form-control" name="start_time" required /></td>' +
+      '<td><input type="time" class="form-control" name="end_time" required /></td>' +
+      '<td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm rounded-pill remove-slot-btn">删除</button></td>';
+    tbody.appendChild(row);
+  });
+
+  document.getElementById('slotTable').addEventListener('click', function (e) {
+    if (e.target.classList.contains('remove-slot-btn')) {
+      const row = e.target.closest('tr');
+      row.parentNode.removeChild(row);
+    }
+  });
+</script>
+`; %>
+
+<%- include('../partials/footer') %>
+
+
